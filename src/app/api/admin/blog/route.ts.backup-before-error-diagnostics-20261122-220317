@@ -1,0 +1,250 @@
+﻿import { NextRequest, NextResponse } from 'next/server';
+import { blogDb } from '@/lib/db';
+import { getAdminSession } from '@/lib/auth';
+import { sanitizeBlogHtml } from '@/lib/sanitize-blog-html';
+import type { ResultSetHeader } from 'mysql2';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const MAX_BODY_BYTES = 1_100_000;
+
+type CreatePostInput = {
+  title?: unknown;
+  slug?: unknown;
+  excerpt?: unknown;
+  content?: unknown;
+  status?: unknown;
+  seoTitle?: unknown;
+  metaDescription?: unknown;
+  focusKeyword?: unknown;
+};
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function cleanOptionalString(value: unknown): string | null {
+  if (!isString(value)) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function makeSlug(value: string): string {
+  return value
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function POST(request: NextRequest) {
+  let connection: Awaited<ReturnType<typeof blogDb.getConnection>> | null = null;
+
+  try {
+    const session = await getAdminSession();
+
+    if (!session) {
+      return NextResponse.json(
+        { error: 'يجب تسجيل الدخول أولاً.' },
+        { status: 401 }
+      );
+    }
+
+    if (!['admin', 'editor', 'author'].includes(session.role)) {
+      return NextResponse.json(
+        { error: 'ليست لديك صلاحية إنشاء المقالات.' },
+        { status: 403 }
+      );
+    }
+
+    const origin = request.headers.get('origin');
+    if (!origin || origin !== request.nextUrl.origin) {
+      return NextResponse.json(
+        { error: 'طلب غير صالح.' },
+        { status: 403 }
+      );
+    }
+
+    const contentLength = Number(request.headers.get('content-length') || 0);
+    if (contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: 'حجم بيانات المقال أكبر من الحد المسموح.' },
+        { status: 413 }
+      );
+    }
+
+    const rawBody = await request.text();
+
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: 'حجم بيانات المقال أكبر من الحد المسموح.' },
+        { status: 413 }
+      );
+    }
+
+    let input: CreatePostInput;
+    try {
+      input = JSON.parse(rawBody) as CreatePostInput;
+    } catch {
+      return NextResponse.json(
+        { error: 'بيانات الطلب غير صالحة.' },
+        { status: 400 }
+      );
+    }
+
+    if (!isString(input.title) || !input.title.trim()) {
+      return NextResponse.json(
+        { error: 'عنوان المقال مطلوب.' },
+        { status: 400 }
+      );
+    }
+
+    const title = input.title.trim();
+    if (title.length > 255) {
+      return NextResponse.json(
+        { error: 'عنوان المقال أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    if (!isString(input.content) || !input.content.trim()) {
+      return NextResponse.json(
+        { error: 'محتوى المقال مطلوب.' },
+        { status: 400 }
+      );
+    }
+
+    const content = sanitizeBlogHtml(input.content);
+    if (!content.trim()) {
+      return NextResponse.json(
+        { error: 'المحتوى فارغ بعد إزالة العناصر غير المسموح بها.' },
+        { status: 400 }
+      );
+    }
+
+    const requestedSlug = isString(input.slug) ? input.slug : '';
+    const slug = makeSlug(requestedSlug || title);
+
+    if (!slug || slug.length > 220) {
+      return NextResponse.json(
+        { error: 'رابط المقال غير صالح أو أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    const excerpt = cleanOptionalString(input.excerpt);
+    const seoTitle = cleanOptionalString(input.seoTitle);
+    const metaDescription = cleanOptionalString(input.metaDescription);
+    const focusKeyword = cleanOptionalString(input.focusKeyword);
+
+    if (excerpt && excerpt.length > 1000) {
+      return NextResponse.json(
+        { error: 'الملخص أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    if (seoTitle && seoTitle.length > 255) {
+      return NextResponse.json(
+        { error: 'عنوان SEO أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    if (metaDescription && metaDescription.length > 320) {
+      return NextResponse.json(
+        { error: 'وصف SEO أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    if (focusKeyword && focusKeyword.length > 190) {
+      return NextResponse.json(
+        { error: 'الكلمة المفتاحية أطول من الحد المسموح.' },
+        { status: 400 }
+      );
+    }
+
+    if (input.status !== 'draft' && input.status !== 'published') {
+      return NextResponse.json(
+        { error: 'حالة المقال غير صالحة.' },
+        { status: 400 }
+      );
+    }
+
+    const status = input.status;
+    connection = await blogDb.getConnection();
+    await connection.beginTransaction();
+
+    const [postResult] = await connection.execute<ResultSetHeader>(
+      `INSERT INTO blog_posts
+        (author_id, title, slug, excerpt, content, status, published_at,
+         seo_title, meta_description, focus_keyword)
+       VALUES (?, ?, ?, ?, ?, ?, IF(? = 'published', UTC_TIMESTAMP(), NULL), ?, ?, ?)`,
+      [
+        session.userId,
+        title,
+        slug,
+        excerpt,
+        content,
+        status,
+        status,
+        seoTitle,
+        metaDescription,
+        focusKeyword,
+      ]
+    );
+
+    const postId = postResult.insertId;
+
+    await connection.execute(
+      `INSERT INTO blog_revisions
+        (post_id, editor_id, title, content, revision_number)
+       VALUES (?, ?, ?, ?, 1)`,
+      [postId, session.userId, title, content]
+    );
+
+    await connection.commit();
+
+    return NextResponse.json(
+      {
+        success: true,
+        post: {
+          id: postId,
+          title,
+          slug,
+          status,
+          url: status === 'published' ? `/blog/${slug}` : null,
+        },
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch {
+        // Preserve the original error.
+      }
+    }
+
+    const mysqlError = error as { code?: string };
+
+    if (mysqlError.code === 'ER_DUP_ENTRY') {
+      return NextResponse.json(
+        { error: 'رابط المقال مستخدم بالفعل. اختر رابطاً آخر.' },
+        { status: 409 }
+      );
+    }
+
+    console.error('Admin blog post creation failed.');
+    return NextResponse.json(
+      { error: 'تعذر حفظ المقال حالياً. تحقق من الاتصال وحاول مرة أخرى.' },
+      { status: 500 }
+    );
+  } finally {
+    connection?.release();
+  }
+}

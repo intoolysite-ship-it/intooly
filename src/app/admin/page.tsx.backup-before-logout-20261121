@@ -1,0 +1,129 @@
+﻿import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import {
+  LayoutDashboard,
+  FileText,
+  FolderTree,
+  Tags,
+  Images,
+  Settings,
+  PlusCircle,
+  ExternalLink,
+} from 'lucide-react';
+import { getAdminSession } from '@/lib/auth';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const sections = [
+  {
+    title: 'المقالات',
+    description: 'إنشاء المقالات وتحريرها وإدارة المسودات والمنشور',
+    href: '/admin/blog',
+    icon: FileText,
+  },
+  {
+    title: 'التصنيفات',
+    description: 'تنظيم المقالات في أقسام وتصنيفات',
+    href: '/admin/categories',
+    icon: FolderTree,
+  },
+  {
+    title: 'الوسوم',
+    description: 'إدارة وسوم المقالات',
+    href: '/admin/tags',
+    icon: Tags,
+  },
+  {
+    title: 'مكتبة الوسائط',
+    description: 'رفع الصور وإدارة الملفات والصور البارزة',
+    href: '/admin/media',
+    icon: Images,
+  },
+  {
+    title: 'الإعدادات',
+    description: 'إعدادات المدونة وبياناتها الأساسية',
+    href: '/admin/settings',
+    icon: Settings,
+  },
+];
+
+export default async function AdminDashboardPage() {
+  const session = await getAdminSession();
+
+  if (!session) {
+    redirect('/admin/login');
+  }
+
+  return (
+    <main dir="rtl" className="min-h-screen bg-slate-50">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center">
+              <LayoutDashboard className="w-6 h-6 text-amber-600" />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold text-slate-900">لوحة إدارة المدونة</h1>
+              <p className="text-sm text-slate-500">Intooly Blog</p>
+            </div>
+          </div>
+          <div className="text-sm text-slate-600">
+            مرحباً، <strong>{session.username}</strong>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-extrabold text-slate-900">الرئيسية</h2>
+            <p className="text-slate-500 mt-1">إدارة محتوى مدونة Intooly من مكان واحد.</p>
+          </div>
+          <Link
+            href="/admin/blog/new"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-3 text-white font-bold transition-colors"
+          >
+            <PlusCircle className="w-5 h-5" />
+            مقال جديد
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {sections.map((section) => {
+            const Icon = section.icon;
+
+            return (
+              <Link
+                key={section.href}
+                href={section.href}
+                className="group bg-white border border-slate-200 rounded-2xl p-6 hover:border-amber-300 hover:shadow-lg transition-all"
+              >
+                <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition-colors">
+                  <Icon className="w-6 h-6 text-amber-600" />
+                </div>
+                <h3 className="font-extrabold text-lg text-slate-900 mb-2">{section.title}</h3>
+                <p className="text-sm text-slate-500 leading-6">{section.description}</p>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 bg-white border border-slate-200 rounded-2xl p-6">
+          <h3 className="font-bold text-slate-900 mb-2">حالة النظام</h3>
+          <p className="text-sm text-slate-600 leading-7">
+            تم تجهيز واجهة الإدارة ونظام الجلسات. يلزم إعداد قاعدة بيانات MariaDB على
+            الاستضافة وإضافة حساب المدير قبل تسجيل الدخول واستخدام وظائف إدارة المحتوى.
+          </p>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 mt-4 text-amber-700 hover:text-amber-800 font-bold text-sm"
+          >
+            عرض المدونة
+            <ExternalLink className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

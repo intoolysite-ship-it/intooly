@@ -1,0 +1,38 @@
+﻿import mysql, { type Pool } from 'mysql2/promise';
+
+const globalForMySQL = globalThis as typeof globalThis & {
+  blogDbPool?: Pool;
+};
+
+function createPool(): Pool {
+  const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+  const missing = required.filter((key) => !process.env[key]);
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing database environment variables: ${missing.join(', ')}`
+    );
+  }
+
+  return mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    waitForConnections: true,
+    connectionLimit: 5,
+    maxIdle: 2,
+    idleTimeout: 60000,
+    queueLimit: 20,
+    charset: 'utf8mb4',
+    timezone: '+00:00',
+  });
+}
+
+export const blogDb =
+  globalForMySQL.blogDbPool ?? createPool();
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForMySQL.blogDbPool = blogDb;
+}

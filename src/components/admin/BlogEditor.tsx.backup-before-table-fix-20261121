@@ -1,0 +1,377 @@
+﻿"use client";
+
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import Link from "@tiptap/extension-link";
+import Table from "@tiptap/extension-table";
+import TableRow from "@tiptap/extension-table-row";
+import TableCell from "@tiptap/extension-table-cell";
+import TableHeader from "@tiptap/extension-table-header";
+import TextAlign from "@tiptap/extension-text-align";
+import Underline from "@tiptap/extension-underline";
+import {
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  Strikethrough,
+  Heading2,
+  Heading3,
+  List,
+  ListOrdered,
+  Quote,
+  Minus,
+  Link as LinkIcon,
+  ImagePlus,
+  Table as TableIcon,
+  AlignRight,
+  AlignCenter,
+  AlignLeft,
+  Undo2,
+  Redo2,
+} from "lucide-react";
+
+type BlogEditorProps = {
+  initialContent?: string;
+  onChange?: (html: string) => void;
+};
+
+export default function BlogEditor({
+  initialContent = "",
+  onChange,
+}: BlogEditorProps) {
+  const editor = useEditor({
+    immediatelyRender: false,
+    content: initialContent,
+    extensions: [
+      StarterKit,
+      Underline,
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
+        alignments: ["right", "center", "left", "justify"],
+      }),
+      Image.configure({
+        allowBase64: false,
+        HTMLAttributes: {
+          class: "blog-editor-image",
+        },
+      }),
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          rel: "noopener noreferrer",
+          target: "_blank",
+        },
+      }),
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: "blog-editor-table",
+        },
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
+    ],
+    editorProps: {
+      attributes: {
+        dir: "rtl",
+        lang: "ar",
+        class: "blog-editor-content focus:outline-none",
+      },
+    },
+    onUpdate: ({ editor: currentEditor }) => {
+      onChange?.(currentEditor.getHTML());
+    },
+  });
+
+  if (!editor) {
+    return (
+      <div className="min-h-[400px] animate-pulse rounded-xl bg-slate-100" />
+    );
+  }
+
+  const toolbarButton =
+    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-slate-600 transition hover:bg-amber-50 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-30";
+
+  const activeButton = "bg-amber-100 text-amber-800";
+
+  const addLink = () => {
+    const previousUrl = editor.getAttributes("link").href || "";
+    const url = window.prompt("أدخل رابط الصفحة:", previousUrl);
+
+    if (url === null) return;
+
+    if (url.trim() === "") {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+
+    editor.chain().focus().extendMarkRange("link").setLink({
+      href: url.trim(),
+    }).run();
+  };
+
+  const addImage = () => {
+    const url = window.prompt("أدخل رابط الصورة:");
+    if (!url?.trim()) return;
+
+    const alt = window.prompt("أدخل النص البديل للصورة (Alt):") || "";
+
+    editor.chain().focus().setImage({
+      src: url.trim(),
+      alt,
+    }).run();
+  };
+
+  return (
+    <section
+      dir="rtl"
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+    >
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white p-3">
+        <button type="button" title="عريض" aria-label="عريض"
+          className={`${toolbarButton} ${editor.isActive("bold") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleBold().run()}>
+          <Bold size={18} />
+        </button>
+
+        <button type="button" title="مائل" aria-label="مائل"
+          className={`${toolbarButton} ${editor.isActive("italic") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleItalic().run()}>
+          <Italic size={18} />
+        </button>
+
+        <button type="button" title="تسطير" aria-label="تسطير"
+          className={`${toolbarButton} ${editor.isActive("underline") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleUnderline().run()}>
+          <UnderlineIcon size={18} />
+        </button>
+
+        <button type="button" title="يتوسطه خط" aria-label="يتوسطه خط"
+          className={`${toolbarButton} ${editor.isActive("strike") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleStrike().run()}>
+          <Strikethrough size={18} />
+        </button>
+
+        <span className="mx-1 h-6 w-px bg-slate-200" />
+
+        <button type="button" title="عنوان رئيسي" aria-label="عنوان رئيسي"
+          className={`${toolbarButton} ${editor.isActive("heading", { level: 2 }) ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
+          <Heading2 size={18} />
+        </button>
+
+        <button type="button" title="عنوان فرعي" aria-label="عنوان فرعي"
+          className={`${toolbarButton} ${editor.isActive("heading", { level: 3 }) ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
+          <Heading3 size={18} />
+        </button>
+
+        <button type="button" title="قائمة نقطية" aria-label="قائمة نقطية"
+          className={`${toolbarButton} ${editor.isActive("bulletList") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleBulletList().run()}>
+          <List size={18} />
+        </button>
+
+        <button type="button" title="قائمة مرقمة" aria-label="قائمة مرقمة"
+          className={`${toolbarButton} ${editor.isActive("orderedList") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+          <ListOrdered size={18} />
+        </button>
+
+        <button type="button" title="اقتباس" aria-label="اقتباس"
+          className={`${toolbarButton} ${editor.isActive("blockquote") ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}>
+          <Quote size={18} />
+        </button>
+
+        <button type="button" title="فاصل أفقي" aria-label="فاصل أفقي"
+          className={toolbarButton}
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+          <Minus size={18} />
+        </button>
+
+        <span className="mx-1 h-6 w-px bg-slate-200" />
+
+        <button type="button" title="محاذاة لليمين" aria-label="محاذاة لليمين"
+          className={`${toolbarButton} ${editor.isActive({ textAlign: "right" }) ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().setTextAlign("right").run()}>
+          <AlignRight size={18} />
+        </button>
+
+        <button type="button" title="توسيط" aria-label="توسيط"
+          className={`${toolbarButton} ${editor.isActive({ textAlign: "center" }) ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().setTextAlign("center").run()}>
+          <AlignCenter size={18} />
+        </button>
+
+        <button type="button" title="محاذاة لليسار" aria-label="محاذاة لليسار"
+          className={`${toolbarButton} ${editor.isActive({ textAlign: "left" }) ? activeButton : ""}`}
+          onClick={() => editor.chain().focus().setTextAlign("left").run()}>
+          <AlignLeft size={18} />
+        </button>
+
+        <span className="mx-1 h-6 w-px bg-slate-200" />
+
+        <button type="button" title="إضافة رابط" aria-label="إضافة رابط"
+          className={`${toolbarButton} ${editor.isActive("link") ? activeButton : ""}`}
+          onClick={addLink}>
+          <LinkIcon size={18} />
+        </button>
+
+        <button type="button" title="إضافة صورة برابط" aria-label="إضافة صورة برابط"
+          className={toolbarButton}
+          onClick={addImage}>
+          <ImagePlus size={18} />
+        </button>
+
+        <button type="button" title="إدراج جدول" aria-label="إدراج جدول"
+          className={toolbarButton}
+          onClick={() => editor.chain().focus().insertTable({
+            rows: 3,
+            cols: 3,
+            withHeaderRow: true,
+          }).run()}>
+          <TableIcon size={18} />
+        </button>
+
+        <span className="mx-1 h-6 w-px bg-slate-200" />
+
+        <button type="button" title="تراجع" aria-label="تراجع"
+          className={toolbarButton}
+          disabled={!editor.can().undo()}
+          onClick={() => editor.chain().focus().undo().run()}>
+          <Undo2 size={18} />
+        </button>
+
+        <button type="button" title="إعادة" aria-label="إعادة"
+          className={toolbarButton}
+          disabled={!editor.can().redo()}
+          onClick={() => editor.chain().focus().redo().run()}>
+          <Redo2 size={18} />
+        </button>
+      </div>
+
+      <div className="min-h-[500px] cursor-text px-5 py-6 sm:px-8">
+        <EditorContent editor={editor} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+        <span>محرر المقالات · العربية RTL</span>
+        <span>{editor.storage.characterCount?.characters?.() ?? "يمكنك البدء بالكتابة"}</span>
+      </div>
+
+      <style jsx global>{`
+        .blog-editor-content {
+          min-height: 460px;
+          outline: none;
+          color: #1e293b;
+          font-size: 16px;
+          line-height: 2;
+          text-align: right;
+          direction: rtl;
+        }
+
+        .blog-editor-content p {
+          margin: 0 0 1rem;
+        }
+
+        .blog-editor-content h1 {
+          font-size: 2rem;
+          font-weight: 800;
+          margin: 1.8rem 0 1rem;
+          line-height: 1.5;
+        }
+
+        .blog-editor-content h2 {
+          font-size: 1.6rem;
+          font-weight: 800;
+          margin: 1.6rem 0 0.8rem;
+          line-height: 1.5;
+        }
+
+        .blog-editor-content h3 {
+          font-size: 1.3rem;
+          font-weight: 700;
+          margin: 1.4rem 0 0.7rem;
+        }
+
+        .blog-editor-content ul,
+        .blog-editor-content ol {
+          padding-right: 1.7rem;
+          margin: 0 0 1rem;
+        }
+
+        .blog-editor-content ul {
+          list-style: disc;
+        }
+
+        .blog-editor-content ol {
+          list-style: decimal;
+        }
+
+        .blog-editor-content blockquote {
+          border-right: 4px solid #f59e0b;
+          padding: 0.8rem 1rem;
+          margin: 1.5rem 0;
+          background: #fffbeb;
+          color: #475569;
+          border-radius: 0.5rem;
+        }
+
+        .blog-editor-content a {
+          color: #c2410c;
+          text-decoration: underline;
+        }
+
+        .blog-editor-content img {
+          max-width: 100%;
+          height: auto;
+          border-radius: 0.75rem;
+          margin: 1.5rem auto;
+        }
+
+        .blog-editor-content hr {
+          border: 0;
+          border-top: 1px solid #e2e8f0;
+          margin: 2rem 0;
+        }
+
+        .blog-editor-content table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 1.5rem 0;
+          table-layout: fixed;
+          overflow: hidden;
+        }
+
+        .blog-editor-content th,
+        .blog-editor-content td {
+          border: 1px solid #cbd5e1;
+          padding: 0.65rem;
+          min-width: 80px;
+          text-align: right;
+          vertical-align: top;
+        }
+
+        .blog-editor-content th {
+          background: #f8fafc;
+          font-weight: 700;
+        }
+
+        .blog-editor-content .selectedCell {
+          background: #fef3c7;
+        }
+
+        .blog-editor-content p.is-editor-empty:first-child::before {
+          color: #94a3b8;
+          content: "ابدأ بكتابة محتوى المقال هنا...";
+          float: right;
+          height: 0;
+          pointer-events: none;
+        }
+      `}</style>
+    </section>
+  );
+}

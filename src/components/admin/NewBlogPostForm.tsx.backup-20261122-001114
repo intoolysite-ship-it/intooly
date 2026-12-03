@@ -1,0 +1,280 @@
+﻿"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import BlogEditor from "@/components/admin/BlogEditor";
+import {
+  ArrowRight,
+  ImagePlus,
+  Search,
+  Settings2,
+  FileText,
+  Tag,
+  FolderTree,
+} from "lucide-react";
+
+export default function NewBlogPostPage() {
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [content, setContent] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [focusKeyword, setFocusKeyword] = useState("");
+  const [featuredImage, setFeaturedImage] = useState("");
+  const [status, setStatus] = useState<"draft" | "published">("draft");
+
+  const generateSlug = (value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
+
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+    setSlug(generateSlug(value));
+    if (!seoTitle) setSeoTitle(value);
+  };
+
+  return (
+    <main dir="rtl" className="min-h-screen bg-slate-50">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/admin/blog"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+              aria-label="Ø§Ù„Ø¹ÙˆØ¯Ø© Ø¥Ù„Ù‰ Ø§Ù„Ù…Ù‚Ø§Ù„Ø§Øª"
+            >
+              <ArrowRight size={19} />
+            </Link>
+            <div>
+              <h1 className="text-lg font-extrabold text-slate-900">Ø¥Ù†Ø´Ø§Ø¡ Ù…Ù‚Ø§Ù„ Ø¬Ø¯ÙŠØ¯</h1>
+              <p className="text-xs text-slate-500">Ù…Ø­Ø±Ø± Ù…Ø¯ÙˆÙ†Ø© Intooly</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setStatus("draft")}
+              className={`rounded-xl border px-4 py-2.5 text-sm font-bold ${
+                status === "draft"
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
+            >
+              Ø­ÙØ¸ ÙƒÙ…Ø³ÙˆØ¯Ø©
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatus("published")}
+              className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600"
+            >
+              Ù†Ø´Ø± Ø§Ù„Ù…Ù‚Ø§Ù„
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="min-w-0 space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+            <label htmlFor="post-title" className="mb-3 block text-sm font-bold text-slate-700">
+              Ø¹Ù†ÙˆØ§Ù† Ø§Ù„Ù…Ù‚Ø§Ù„
+            </label>
+            <input
+              id="post-title"
+              value={title}
+              onChange={(event) => handleTitleChange(event.target.value)}
+              placeholder="Ø§ÙƒØªØ¨ Ø¹Ù†ÙˆØ§Ù† Ø§Ù„Ù…Ù‚Ø§Ù„ Ù‡Ù†Ø§..."
+              className="w-full border-0 bg-transparent text-2xl font-extrabold text-slate-900 outline-none placeholder:text-slate-300 sm:text-3xl"
+            />
+
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <label htmlFor="post-slug" className="mb-2 block text-xs font-bold text-slate-500">
+                Ø§Ù„Ø±Ø§Ø¨Ø· Ø§Ù„Ù…Ø®ØªØµØ±
+              </label>
+              <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                <span className="text-xs text-slate-400" dir="ltr">intooly.com/blog/</span>
+                <input
+                  id="post-slug"
+                  value={slug}
+                  onChange={(event) => setSlug(generateSlug(event.target.value))}
+                  placeholder="Ø±Ø§Ø¨Ø·-Ø§Ù„Ù…Ù‚Ø§Ù„"
+                  dir="ltr"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2 font-bold text-slate-800">
+                <FileText size={18} className="text-amber-600" />
+                Ù…Ø­ØªÙˆÙ‰ Ø§Ù„Ù…Ù‚Ø§Ù„
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Ø§ÙƒØªØ¨ Ø§Ù„Ù…Ù‚Ø§Ù„ ÙˆÙ†Ø³Ù‘Ù‚Ù‡ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø£Ø¯ÙˆØ§Øª Ø§Ù„Ù…Ø­Ø±Ø±.
+              </p>
+            </div>
+            <BlogEditor onChange={setContent} />
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <label htmlFor="post-excerpt" className="mb-3 block text-sm font-bold text-slate-800">
+              Ø§Ù„Ù…Ù„Ø®Øµ
+            </label>
+            <textarea
+              id="post-excerpt"
+              value={excerpt}
+              onChange={(event) => setExcerpt(event.target.value)}
+              rows={4}
+              maxLength={1000}
+              placeholder="Ø§ÙƒØªØ¨ Ù…Ù„Ø®ØµØ§Ù‹ Ù‚ØµÙŠØ±Ø§Ù‹ ÙŠØ¸Ù‡Ø± ÙÙŠ Ø¨Ø·Ø§Ù‚Ø§Øª Ø§Ù„Ù…Ù‚Ø§Ù„Ø§Øª..."
+              className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-7 outline-none focus:border-amber-400"
+            />
+            <p className="mt-2 text-left text-xs text-slate-400">{excerpt.length}/1000</p>
+          </div>
+        </section>
+
+        <aside className="space-y-5">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center gap-2 font-bold text-slate-800">
+              <Settings2 size={18} className="text-amber-600" />
+              Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ù†Ø´Ø±
+            </div>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Ø§Ù„Ø­Ø§Ù„Ø© Ø§Ù„Ø­Ø§Ù„ÙŠØ©</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  status === "draft"
+                    ? "bg-slate-100 text-slate-700"
+                    : "bg-green-100 text-green-700"
+                }`}>
+                  {status === "draft" ? "Ù…Ø³ÙˆØ¯Ø©" : "Ø¬Ø§Ù‡Ø² Ù„Ù„Ù†Ø´Ø±"}
+                </span>
+              </div>
+              <p className="text-xs leading-6 text-slate-500">
+                Ø£Ø²Ø±Ø§Ø± Ø§Ù„Ø­ÙØ¸ ÙˆØ§Ù„Ù†Ø´Ø± Ø³ØªÙÙØ¹Ù‘Ù„ Ø¨Ø¹Ø¯ Ø±Ø¨Ø· Ø§Ù„ØµÙØ­Ø© Ø¨ÙˆØ§Ø¬Ù‡Ø© Ø§Ù„Ø­ÙØ¸ Ø§Ù„Ø¢Ù…Ù†Ø©.
+              </p>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center gap-2 font-bold text-slate-800">
+              <ImagePlus size={18} className="text-amber-600" />
+              Ø§Ù„ØµÙˆØ±Ø© Ø§Ù„Ø¨Ø§Ø±Ø²Ø©
+            </div>
+            <div className="rounded-xl border-2 border-dashed border-slate-200 p-4">
+              <div className="mb-3 flex min-h-28 items-center justify-center rounded-lg bg-slate-50">
+                {featuredImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={featuredImage} alt="Ù…Ø¹Ø§ÙŠÙ†Ø© Ø§Ù„ØµÙˆØ±Ø© Ø§Ù„Ø¨Ø§Ø±Ø²Ø©" className="max-h-48 rounded-lg object-contain" />
+                ) : (
+                  <ImagePlus size={32} className="text-slate-300" />
+                )}
+              </div>
+              <input
+                value={featuredImage}
+                onChange={(event) => setFeaturedImage(event.target.value)}
+                placeholder="Ø±Ø§Ø¨Ø· Ø§Ù„ØµÙˆØ±Ø© Ù…Ø¤Ù‚ØªØ§Ù‹"
+                dir="ltr"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-amber-400"
+              />
+              <p className="mt-2 text-xs leading-5 text-slate-400">
+                Ø³ÙŠØªÙ… Ø±Ø¨Ø· Ù‡Ø°Ø§ Ø§Ù„Ø­Ù‚Ù„ Ø¨Ù…ÙƒØªØ¨Ø© Ø§Ù„ÙˆØ³Ø§Ø¦Ø· ÙˆØ±ÙØ¹ Ø§Ù„ØµÙˆØ± ÙÙŠ Ù…Ø±Ø­Ù„Ø© Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ù„ÙØ§Øª.
+              </p>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center gap-2 font-bold text-slate-800">
+              <FolderTree size={18} className="text-amber-600" />
+              Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª
+            </div>
+            <p className="text-xs leading-6 text-slate-500">
+              Ø³ÙŠØªÙ… ØªØ­Ù…ÙŠÙ„ Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª Ù…Ù† Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¨Ø¹Ø¯ ØªØ¬Ù‡ÙŠØ² ÙˆØ§Ø¬Ù‡Ø© Ø¥Ø¯Ø§Ø±ØªÙ‡Ø§.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center gap-2 font-bold text-slate-800">
+              <Tag size={18} className="text-amber-600" />
+              Ø§Ù„ÙˆØ³ÙˆÙ…
+            </div>
+            <p className="text-xs leading-6 text-slate-500">
+              Ø³ØªØªÙ…ÙƒÙ† Ù…Ù† Ø¥Ø¶Ø§ÙØ© Ø¹Ø¯Ø© ÙˆØ³ÙˆÙ… ÙˆØ±Ø¨Ø·Ù‡Ø§ Ø¨Ø§Ù„Ù…Ù‚Ø§Ù„.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="mb-4 flex items-center gap-2 font-bold text-slate-800">
+              <Search size={18} className="text-amber-600" />
+              ØªØ­Ø³ÙŠÙ† Ù…Ø­Ø±ÙƒØ§Øª Ø§Ù„Ø¨Ø­Ø« SEO
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="seo-title" className="mb-2 block text-xs font-bold text-slate-600">
+                  Ø¹Ù†ÙˆØ§Ù† SEO
+                </label>
+                <input
+                  id="seo-title"
+                  value={seoTitle}
+                  onChange={(event) => setSeoTitle(event.target.value)}
+                  maxLength={255}
+                  placeholder="Ø¹Ù†ÙˆØ§Ù† Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ø¨Ø­Ø«"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                />
+                <p className="mt-1 text-left text-xs text-slate-400">{seoTitle.length}/255</p>
+              </div>
+
+              <div>
+                <label htmlFor="meta-description" className="mb-2 block text-xs font-bold text-slate-600">
+                  Ø§Ù„ÙˆØµÙ Ø§Ù„ØªØ¹Ø±ÙŠÙÙŠ
+                </label>
+                <textarea
+                  id="meta-description"
+                  value={metaDescription}
+                  onChange={(event) => setMetaDescription(event.target.value)}
+                  maxLength={320}
+                  rows={3}
+                  placeholder="ÙˆØµÙ Ø§Ù„Ù…Ù‚Ø§Ù„ Ù„Ù…Ø­Ø±ÙƒØ§Øª Ø§Ù„Ø¨Ø­Ø«..."
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm leading-6 outline-none focus:border-amber-400"
+                />
+                <p className="mt-1 text-left text-xs text-slate-400">{metaDescription.length}/320</p>
+              </div>
+
+              <div>
+                <label htmlFor="focus-keyword" className="mb-2 block text-xs font-bold text-slate-600">
+                  Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ù…ÙØªØ§Ø­ÙŠØ© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©
+                </label>
+                <input
+                  id="focus-keyword"
+                  value={focusKeyword}
+                  onChange={(event) => setFocusKeyword(event.target.value)}
+                  maxLength={190}
+                  placeholder="Ø§Ù„ÙƒÙ„Ù…Ø© Ø§Ù„Ù…ÙØªØ§Ø­ÙŠØ©"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+          </section>
+
+          <div className="rounded-xl bg-amber-50 p-4 text-xs leading-6 text-amber-900">
+            <strong>Ù…Ù„Ø§Ø­Ø¸Ø©:</strong> Ù‡Ø°Ù‡ ÙˆØ§Ø¬Ù‡Ø© Ø¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ù…Ù‚Ø§Ù„. Ù„Ù… ÙŠØªÙ… Ø­ÙØ¸ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª ÙÙŠ Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¨Ø¹Ø¯ØŒ ÙˆÙ„Ù† ÙŠØ¤Ø¯ÙŠ Ø§Ø®ØªÙŠØ§Ø± Ø§Ù„Ù†Ø´Ø± Ø¥Ù„Ù‰ Ù†Ø´Ø± Ù…Ù‚Ø§Ù„ ÙØ¹Ù„ÙŠ Ù‚Ø¨Ù„ ØªÙ†ÙÙŠØ° ÙˆØ±Ø¨Ø· API Ø§Ù„Ø­ÙØ¸.
+          </div>
+        </aside>
+      </div>
+
+      <div className="sr-only" aria-hidden="true">
+        {content}
+      </div>
+    </main>
+  );
+}
+

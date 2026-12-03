@@ -1,0 +1,147 @@
+import { NextRequest, NextResponse } from 'next/server';
+import type { RowDataPacket } from 'mysql2';
+import { createHmac } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { blogDb } from '@/lib/db';
+import { createAdminSession, verifyPassword } from '@/lib/auth';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type AdminRow = RowDataPacket & {
+  id: number;
+  username: string;
+  password_hash: string;
+  role: 'admin' | 'editor' | 'author';
+  is_active: number;
+};
+
+type AttemptCountRow = RowDataPacket & {
+  attempts: number | string;
+};
+
+function createAttemptKey(identifier: string): string {
+  const secret = process.env.LOGIN_ATTEMPT_SECRET;
+
+  if (!secret || secret.length < 64) {
+    throw new Error('LOGIN_ATTEMPT_SECRET is not configured correctly.');
+  }
+
+  return createHmac('sha256', secret)
+    .update(identifier.trim().toLowerCase())
+    .digest('hex');
+}
+
+async function recordFailedAttempt(attemptKey: string): Promise<void> {
+  await blogDb.execute(
+    `INSERT INTO admin_login_attempts (attempt_key, attempted_at)
+     VALUES (?, UTC_TIMESTAMP())`,
+    [attemptKey]
+  );
+
+  const [rows] = await blogDb.execute<AttemptCountRow[]>(
+    `SELECT COUNT(*) AS attempts
+     FROM admin_login_attempts
+     WHERE attempt_key = ?
+       AND attempted_at >= (UTC_TIMESTAMP() - INTERVAL 15 MINUTE)`,
+    [attemptKey]
+  );
+
+  const attempts = Number(rows[0]?.attempts ?? 1);
+  const delay = Math.min(
+    250 * 2 ** Math.min(Math.max(attempts - 1, 0), 3),
+    2000
+  );
+
+  await sleep(delay);
+}
+
+export async function POST(request: NextRequest) {
+  let body: unknown;
+
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'بيانات الطلب غير صالحة.' },
+      { status: 400 }
+    );
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json(
+      { error: 'بيانات الطلب غير صالحة.' },
+      { status: 400 }
+    );
+  }
+
+  const payload = body as Record<string, unknown>;
+  const identifier =
+    typeof payload.identifier === 'string'
+      ? payload.identifier.trim()
+      : '';
+  const password =
+    typeof payload.password === 'string' ? payload.password : '';
+
+  if (
+    !identifier ||
+    !password ||
+    identifier.length > 190 ||
+    password.length > 200
+  ) {
+    return NextResponse.json(
+      { error: 'يرجى إدخال اسم المستخدم وكلمة المرور.' },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const attemptKey = createAttemptKey(identifier);
+
+    const [rows] = await blogDb.execute<AdminRow[]>(
+      `SELECT id, username, password_hash, role, is_active
+       FROM admin_users
+       WHERE username = ? OR email = ?
+       LIMIT 1`,
+      [identifier, identifier]
+    );
+
+    const admin = rows[0];
+
+    if (
+      !admin ||
+      Number(admin.is_active) !== 1 ||
+      !(await verifyPassword(password, admin.password_hash))
+    ) {
+      await recordFailedAttempt(attemptKey);
+
+      return NextResponse.json(
+        { error: 'بيانات تسجيل الدخول غير صحيحة.' },
+        { status: 401 }
+      );
+    }
+
+    await blogDb.execute(
+      `DELETE FROM admin_login_attempts WHERE attempt_key = ?`,
+      [attemptKey]
+    );
+
+    await createAdminSession({
+      userId: Number(admin.id),
+      username: admin.username,
+      role: admin.role,
+    });
+
+    return NextResponse.json({
+      success: true,
+      redirect: '/admin',
+    });
+  } catch (error) {
+    console.error('Admin login operation failed.');
+
+    return NextResponse.json(
+      { error: 'تعذر تسجيل الدخول حالياً. تحقق من إعداد قاعدة البيانات.' },
+      { status: 503 }
+    );
+  }
+}
