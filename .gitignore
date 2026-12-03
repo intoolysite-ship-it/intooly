@@ -53,3 +53,9 @@ lighthouse-report.json
 
 # Local backup archives
 /backups/
+
+.env.local.backup*
+
+*.backup-before-*
+
+*.backup-*
