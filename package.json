@@ -19,7 +19,7 @@
     "audiobuffer-to-wav": "^1.0.0",
     "browser-image-compression": "^2.0.2",
     "colorthief": "^3.5.0",
-    "cross-spawn": "^7.1.0",
+    "cross-spawn": "^7.0.0",
     "date-fns": "^4.4.0",
     "docx": "^9.12.0",
     "dompurify": "^3.4.17",
@@ -73,6 +73,7 @@
     "sharp": "0.35.5",
     "image-size": "2.0.3",
     "postcss-selector-parser": "7.1.6",
-    "tar": "$tar"
+    "tar": "$tar",
+    "flatted": "3.5.0"
   }
 }
