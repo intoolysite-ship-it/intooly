@@ -47,7 +47,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-leaflet": "^5.0.0",
-    "tar": "^8.0.2",
+    "tar": "8.0.2",
     "tesseract.js": "^7.0.0",
     "wavesurfer.js": "^8.1.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
@@ -72,6 +72,7 @@
     "minimatch": "^11.0.1",
     "sharp": "0.35.5",
     "image-size": "2.0.3",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.1.6",
+    "tar": "$tar"
   }
 }
