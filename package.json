@@ -74,6 +74,7 @@
     "image-size": "2.0.3",
     "postcss-selector-parser": "7.1.6",
     "tar": "$tar",
-    "flatted": "3.5.0"
+    "flatted": "3.5.0",
+    "undici": "7.30.4"
   }
 }
