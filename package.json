@@ -73,6 +73,7 @@
     "sharp": "0.35.5",
     "image-size": "2.0.3",
     "postcss-selector-parser": "7.1.6",
-    "tar": "$tar"
+    "tar": "$tar",
+    "flatted": "3.5.0"
   }
 }
