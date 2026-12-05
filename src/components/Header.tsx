@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { 
   Search, Menu, X, ChevronDown, Zap, Star, 
-  Image as ImageIcon, Video, FileText, Code, Type
+  Image as ImageIcon, Video, FileText, Code, Type, Music
 } from 'lucide-react';
+import { SEARCH_TOOLS, type SearchTool } from '@/lib/search-tools';
 
 type ToolItem = {
   name: string;
@@ -15,6 +16,15 @@ type ToolItem = {
 };
 
 const BLOG_URL = 'https://blog.intooly.com';
+
+const normalizeSearchText = (value: string) =>
+  value
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .trim();
 
 const TOOLS_MENU: Record<string, { icon: any; title: string; color: string; items: ToolItem[]; moreHref: string }> = {
   pdf: {
@@ -66,13 +76,73 @@ const TOOLS_MENU: Record<string, { icon: any; title: string; color: string; item
     ],
   },
 };
+const MEGA_MENU_CATEGORIES: Record<string, {
+  icon: any;
+  title: string;
+  color: string;
+  items: ToolItem[];
+  moreHref: string;
+}> = {
+  pdf: {
+    icon: FileText,
+    title: 'أدوات PDF',
+    color: 'from-brand-500 to-brand-600',
+    moreHref: '/tools/pdf',
+    items: [
+      { name: 'دمج PDF', href: '/tools/merge-pdf' },
+      { name: 'ضغط PDF', href: '/tools/compress-pdf' },
+      { name: 'تقسيم PDF', href: '/tools/split-pdf' },
+      { name: 'تحويل PDF إلى Word', href: '/tools/pdf-to-word' },
+      { name: 'حماية PDF', href: '/tools/protect-pdf' },
+    ],
+  },
+  image: {
+    icon: ImageIcon,
+    title: 'أدوات الصور',
+    color: 'from-orange-500 to-orange-600',
+    moreHref: '/tools/images',
+    items: [
+      { name: 'إزالة الخلفية AI', href: '/tools/background-remover' },
+      { name: 'ضاغط الصور', href: '/tools/image-compressor' },
+      { name: 'استوديو صور المنتجات', href: '/tools/product-photo-studio' },
+      { name: 'تغيير حجم الصور', href: '/tools/image-resizer' },
+      { name: 'تحويل صيغ الصور', href: '/tools/image-converter' },
+    ],
+  },
+  video: {
+    icon: Video,
+    title: 'أدوات الفيديو',
+    color: 'from-ink-700 to-ink-900',
+    moreHref: '/tools/video',
+    items: [
+      { name: 'محول صيغ الفيديو', href: '/tools/video-converter' },
+      { name: 'ضاغط الفيديو', href: '/tools/video-compressor' },
+      { name: 'تحويل الفيديو إلى صوت', href: '/tools/video-to-audio' },
+      { name: 'قص الفيديو', href: '/tools/video-trimmer' },
+      { name: 'صانع الصور المصغرة', href: '/tools/video-thumbnail-maker' },
+    ],
+  },
+  audio: {
+    icon: Music,
+    title: 'أدوات الصوت',
+    color: 'from-purple-500 to-purple-700',
+    moreHref: '/tools/audio',
+    items: [
+      { name: 'محول الصوت', href: '/tools/audio-converter' },
+      { name: 'إزالة الضوضاء', href: '/tools/audio-denoise' },
+      { name: 'تحويل الصوت إلى نص', href: '/tools/audio-to-text' },
+      { name: 'قص الصوت', href: '/tools/audio-trimmer' },
+      { name: 'قص الأغاني', href: '/tools/song-cutter' },
+    ],
+  },
+};
 export default function Header() {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>('pdf');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchTool[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -96,16 +166,22 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // فلترة نتائج البحث
+  // فلترة جميع أدوات الموقع لحظياً
   useEffect(() => {
-    if (searchQuery.trim().length >= 2) {
-      const query = searchQuery.toLowerCase();
-      const allTools = Object.values(TOOLS_MENU).flatMap(cat => cat.items);
-      const filtered = allTools.filter(tool => tool.name.toLowerCase().includes(query));
-      setSearchResults(filtered.slice(0, 5));
-    } else {
+    const query = normalizeSearchText(searchQuery);
+
+    if (!query) {
       setSearchResults([]);
+      return;
     }
+
+    const filtered = SEARCH_TOOLS.filter(tool =>
+      [tool.name, ...tool.keywords].some(value =>
+        normalizeSearchText(value).includes(query)
+      )
+    );
+
+    setSearchResults(filtered);
   }, [searchQuery]);
 
   // إغلاق Mega Menu عند تغيير الصفحة
@@ -209,9 +285,9 @@ export default function Header() {
                 
                 {isSearchFocused && searchResults.length > 0 && (
                   <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-ink-200 overflow-hidden z-50">
-                    {searchResults.map((tool, idx) => (
+                    {searchResults.map((tool) => (
                       <Link
-                        key={idx}
+                        key={tool.href}
                         href={tool.href}
                         onClick={() => { setSearchQuery(''); setIsSearchFocused(false); }}
                         className="flex items-center gap-3 px-4 py-3 hover:bg-brand-50 transition-colors border-b border-ink-100 last:border-0"
@@ -252,15 +328,15 @@ export default function Header() {
             onMouseEnter={() => setMegaMenuOpen(true)}
           >
             <div className="container mx-auto px-6 py-5">
-              <div className="grid grid-cols-4 gap-5">
-                {Object.entries(TOOLS_MENU).map(([key, category]) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {Object.entries(MEGA_MENU_CATEGORIES).map(([key, category]) => {
                   const isActive = activeCategory === key;
                   const CategoryIcon = category.icon;
                   return (
                     <div
                       key={key}
                       onMouseEnter={() => setActiveCategory(key)}
-                      className={`transition-all duration-200 ${
+                      className={`min-w-0 transition-all duration-200 ${
                         isActive
                           ? 'bg-gradient-to-br from-brand-50 to-white border-2 border-brand-300 rounded-xl p-3 shadow-[0_4px_20px_-4px_rgba(234,179,8,0.35)]'
                           : 'bg-white border-2 border-transparent rounded-xl p-3'
@@ -302,7 +378,7 @@ export default function Header() {
                               }`}
                             >
                               <span className="w-1 h-1 rounded-full bg-brand-400 flex-shrink-0" />
-                              <span className="font-medium truncate">{item.name}</span>
+                              <span className="font-medium whitespace-normal break-words leading-5">{item.name}</span>
                             </Link>
                           </li>
                         ))}
@@ -317,7 +393,7 @@ export default function Header() {
                             : 'bg-ink-100 text-ink-700 hover:bg-brand-100 hover:text-brand-700'
                         }`}
                       >
-                        المزيد
+                        المزيد من الأدوات
                         <svg
                           className="w-3 h-3 rotate-180"
                           fill="none"
@@ -407,12 +483,12 @@ export default function Header() {
           </div>
           
           {/* النتائج */}
-          {searchQuery.trim().length >= 2 && (
+          {searchQuery.trim().length > 0 && (
             <div className="p-4 space-y-2 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 100px)' }}>
               {searchResults.length > 0 ? (
-                searchResults.map((tool, idx) => (
+                searchResults.map((tool) => (
                   <Link
-                    key={idx}
+                    key={tool.href}
                     href={tool.href}
                     onClick={() => {
                       setMobileSearchOpen(false);
@@ -433,10 +509,10 @@ export default function Header() {
             </div>
           )}
           
-          {searchQuery.trim().length < 2 && (
+          {!searchQuery.trim() && (
             <div className="p-6 text-center text-ink-500">
               <p className="font-bold mb-2">🔍 ابحث عن أداة</p>
-              <p className="text-sm">اكتب حرفين على الأقل للبحث</p>
+              <p className="text-sm">اكتب اسم الأداة أو جزءًا منه للبحث</p>
             </div>
           )}
         </div>
