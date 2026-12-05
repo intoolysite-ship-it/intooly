@@ -69,6 +69,12 @@ const tools = [
     href: '/tools/background-remover',
   },
   {
+    icon: FileImage,
+    title: 'إزالة الأشياء من الصور',
+    description: 'أزل العناصر والأشخاص غير المرغوب فيها من الصور بالذكاء الاصطناعي مجانًا.',
+    href: '/tools/magic-eraser',
+  },
+  {
     icon: Archive,
     title: 'ضغط الصور',
     description: 'قلّل حجم ملفات الصور لتسهيل رفعها ومشاركتها.',

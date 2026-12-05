@@ -12,6 +12,7 @@ export const SEARCH_TOOLS: SearchTool[] = [
   { name: "استخراج الألوان من الصور", href: "/tools/image-color-picker", keywords: ["image color picker", "extract colors", "استخراج لون"] },
   { name: "تحويل الصور إلى نص", href: "/tools/convert-image-to-text", keywords: ["image to text", "ocr", "استخراج النص من الصورة"] },
   { name: "إزالة خلفية الصور", href: "/tools/background-remover", keywords: ["background remover", "remove background", "حذف الخلفية"] },
+  { name: "إزالة الأشياء من الصور", href: "/tools/magic-eraser", keywords: ["magic eraser", "magic-eraser", "object remover", "remove objects", "إزالة الأشياء من الصور", "تحرير الصورة", "تحرير صور", "تحرير الصور", "الممحاة السحرية", "برنامج إزالة الأشياء من الصور", "ازالة العنصر من الصور"] },
   { name: "ضغط الصور", href: "/tools/image-compressor", keywords: ["image compressor", "compress image", "تقليل حجم الصور"] },
   { name: "استوديو صور المنتجات", href: "/tools/product-photo-studio", keywords: ["product photo studio", "product photography", "صور المنتجات"] },
   { name: "قص الصور", href: "/tools/image-cropper", keywords: ["image cropper", "crop image", "اقتطاع الصور"] },

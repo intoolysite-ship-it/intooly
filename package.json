@@ -36,6 +36,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.74.0",
     "mammoth": "^1.13.0",
+    "mysql2": "3.26.1",
     "next": "^16.4.6",
     "onnxruntime-web": "^1.31.0-dev.20260918-bc8e7ed75",
     "pdf-lib": "^1.17.1",

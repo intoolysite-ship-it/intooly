@@ -46,6 +46,7 @@ const TOOLS_MENU: Record<string, { icon: any; title: string; color: string; item
     moreHref: '/#image-tools',
     items: [
       { name: 'إزالة الخلفية AI', href: '/tools/background-remover' },
+      { name: 'إزالة الأشياء من الصور', href: '/tools/magic-eraser', hot: true },
       { name: 'ضاغط الصور', href: '/tools/image-compressor' },
       { name: 'استوديو المنتجات', href: '/tools/product-photo-studio' },
       { name: 'تغيير حجم الصور', href: '/tools/image-resizer' },
@@ -103,6 +104,7 @@ const MEGA_MENU_CATEGORIES: Record<string, {
     moreHref: '/tools/images',
     items: [
       { name: 'إزالة الخلفية AI', href: '/tools/background-remover' },
+      { name: 'إزالة الأشياء من الصور', href: '/tools/magic-eraser', hot: true },
       { name: 'ضاغط الصور', href: '/tools/image-compressor' },
       { name: 'استوديو صور المنتجات', href: '/tools/product-photo-studio' },
       { name: 'تغيير حجم الصور', href: '/tools/image-resizer' },
