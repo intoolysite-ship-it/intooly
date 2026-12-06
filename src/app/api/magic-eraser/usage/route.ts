@@ -20,7 +20,12 @@ type UsageRequest = {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const origin = request.headers.get('origin');
 
-  if (origin && origin !== request.nextUrl.origin) {
+  const expectedOrigin =
+    process.env.NODE_ENV === 'production'
+      ? 'https://intooly.com'
+      : request.nextUrl.origin;
+
+  if (origin && origin !== expectedOrigin) {
     return NextResponse.json(
       { success: false, error: 'الطلب غير مسموح.' },
       { status: 403 }
