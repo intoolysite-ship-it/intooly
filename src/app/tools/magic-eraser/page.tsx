@@ -25,6 +25,9 @@ import {
   Brush,
   AlertCircle,
   ArrowRight,
+  ZoomIn,
+  ZoomOut,
+  Hand,
 } from 'lucide-react';
 import {
   processMagicEraserImage,
@@ -49,6 +52,7 @@ export default function MagicEraserPage() {
   const drawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const originalUrlRef = useRef<string | null>(null);
+  const workingUrlRef = useRef<string | null>(null);
   const resultUrlRef = useRef<string | null>(null);
 
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -56,6 +60,8 @@ export default function MagicEraserPage() {
   const [imageName, setImageName] = useState('');
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 });
   const [brushSize, setBrushSize] = useState(36);
+  const [zoom, setZoom] = useState(1);
+  const [isPanning, setIsPanning] = useState(false);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState('');
@@ -73,8 +79,15 @@ export default function MagicEraserPage() {
 
   useEffect(() => {
     return () => {
-      if (originalUrlRef.current) URL.revokeObjectURL(originalUrlRef.current);
-      if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
+      const urls = new Set([
+        originalUrlRef.current,
+        workingUrlRef.current,
+        resultUrlRef.current,
+      ]);
+
+      urls.forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
     };
   }, []);
 
@@ -151,14 +164,24 @@ export default function MagicEraserPage() {
       return;
     }
 
-    if (originalUrlRef.current) URL.revokeObjectURL(originalUrlRef.current);
-    if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
+    const previousUrls = new Set([
+      originalUrlRef.current,
+      workingUrlRef.current,
+      resultUrlRef.current,
+    ]);
+
+    previousUrls.forEach((url) => {
+      if (url) URL.revokeObjectURL(url);
+    });
 
     const url = URL.createObjectURL(file);
     originalUrlRef.current = url;
+    workingUrlRef.current = url;
     resultUrlRef.current = null;
 
     setImageUrl(url);
+    setZoom(1);
+    setIsPanning(false);
     setResultUrl(null);
     setImageName(file.name);
     setShowResult(false);
@@ -297,6 +320,13 @@ export default function MagicEraserPage() {
   };
 
   const requestUsage = async (action: 'reserve' | 'complete' | 'cancel', reservationId?: string) => {
+    if (process.env.NODE_ENV !== 'production') {
+      return {
+        success: true,
+        ...(action === 'reserve' ? { reservationId: crypto.randomUUID() } : {}),
+      };
+    }
+
     const response = await fetch('/api/magic-eraser/usage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -473,14 +503,66 @@ export default function MagicEraserPage() {
     }
   };
 
+  const continueEditing = async () => {
+    if (!resultUrlRef.current) return;
+
+    try {
+      setError('');
+      setProgress('');
+
+      const response = await fetch(resultUrlRef.current);
+      if (!response.ok) {
+        throw new Error('تعذر تجهيز الصورة لمواصلة التعديل.');
+      }
+
+      const blob = await response.blob();
+      if (!blob.size) {
+        throw new Error('الصورة الناتجة غير صالحة.');
+      }
+
+      const nextUrl = URL.createObjectURL(blob);
+      const previousWorkingUrl = workingUrlRef.current;
+
+      if (
+        previousWorkingUrl &&
+        previousWorkingUrl !== originalUrlRef.current
+      ) {
+        URL.revokeObjectURL(previousWorkingUrl);
+      }
+
+      workingUrlRef.current = nextUrl;
+
+      setImageDimensions({ width: 0, height: 0 });
+      setImageUrl(nextUrl);
+      setIsPanning(false);
+      setShowResult(false);
+    } catch (continueError) {
+      setError(
+        continueError instanceof Error
+          ? continueError.message
+          : 'تعذر مواصلة التعديل.'
+      );
+    }
+  };
+
   const resetImage = () => {
-    if (originalUrlRef.current) URL.revokeObjectURL(originalUrlRef.current);
-    if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
+    const urls = new Set([
+      originalUrlRef.current,
+      workingUrlRef.current,
+      resultUrlRef.current,
+    ]);
+
+    urls.forEach((url) => {
+      if (url) URL.revokeObjectURL(url);
+    });
 
     originalUrlRef.current = null;
+    workingUrlRef.current = null;
     resultUrlRef.current = null;
 
     setImageUrl(null);
+    setZoom(1);
+    setIsPanning(false);
     setResultUrl(null);
     setImageName('');
     setShowResult(false);
@@ -628,6 +710,56 @@ export default function MagicEraserPage() {
                 </div>
               </div>
 
+              <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setZoom((current) => Math.min(3, Number((current + 0.25).toFixed(2))))}
+                  disabled={processing || zoom >= 3}
+                  title="تكبير الصورة"
+                  aria-label="تكبير الصورة"
+                  className="rounded-lg border border-slate-200 bg-white p-2.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                >
+                  <ZoomIn size={19} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setZoom((current) => Math.max(1, Number((current - 0.25).toFixed(2))))}
+                  disabled={processing || zoom <= 1}
+                  title="تصغير الصورة"
+                  aria-label="تصغير الصورة"
+                  className="rounded-lg border border-slate-200 bg-white p-2.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                >
+                  <ZoomOut size={19} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setZoom(1)}
+                  disabled={processing || zoom === 1}
+                  title="إعادة ضبط التكبير"
+                  className="min-w-16 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                >
+                  {Math.round(zoom * 100)}%
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPanning((current) => !current)}
+                  disabled={processing || showResult}
+                  aria-pressed={isPanning}
+                  title="تحريك الصورة المكبرة"
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+                    isPanning
+                      ? 'border-orange-300 bg-orange-50 text-orange-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  } disabled:opacity-40`}
+                >
+                  <Hand size={17} />
+                  تحريك الصورة
+                </button>
+              </div>
+
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p className="font-semibold text-slate-700">
                   {showResult ? 'معاينة الصورة بعد إزالة العنصر' : 'ارسم فوق الأشياء التي تريد إزالتها'}
@@ -637,8 +769,8 @@ export default function MagicEraserPage() {
                 </span>
               </div>
 
-              <div className="relative mx-auto w-full overflow-hidden rounded-2xl border border-slate-200 bg-[linear-gradient(45deg,#e2e8f0_25%,transparent_25%),linear-gradient(-45deg,#e2e8f0_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e2e8f0_75%),linear-gradient(-45deg,transparent_75%,#e2e8f0_75%)] bg-[length:24px_24px] bg-[position:0_0,0_12px,12px_-12px,-12px_0px]">
-                <div className="relative mx-auto max-h-[70vh] w-fit max-w-full">
+              <div className="relative mx-auto max-h-[70vh] w-full overflow-auto overscroll-contain rounded-2xl border border-slate-200 bg-[linear-gradient(45deg,#e2e8f0_25%,transparent_25%),linear-gradient(-45deg,#e2e8f0_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e2e8f0_75%),linear-gradient(-45deg,transparent_75%,#e2e8f0_75%)] bg-[length:24px_24px] bg-[position:0_0,0_12px,12px_-12px,-12px_0px]">
+                <div className="relative mx-auto max-h-[70vh] w-fit max-w-full" style={{ zoom }}>
                   <img
                     ref={imageRef}
                     src={imageUrl}
@@ -657,11 +789,11 @@ export default function MagicEraserPage() {
 
                   <canvas
                     ref={maskCanvasRef}
-                    onPointerDown={onPointerDown}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onPointerCancel={onPointerUp}
-                    className={`absolute inset-0 h-full w-full cursor-crosshair touch-none ${showResult ? 'invisible pointer-events-none' : ''}`}
+                    onPointerDown={isPanning ? undefined : onPointerDown}
+                    onPointerMove={isPanning ? undefined : onPointerMove}
+                    onPointerUp={isPanning ? undefined : onPointerUp}
+                    onPointerCancel={isPanning ? undefined : onPointerUp}
+                    className={`absolute inset-0 h-full w-full ${showResult ? 'invisible pointer-events-none' : isPanning ? 'cursor-grab touch-pan-x touch-pan-y' : 'cursor-crosshair touch-none'}`}
                     aria-label="لوحة تحديد العناصر المراد إزالتها"
                   />
                 </div>
@@ -690,7 +822,7 @@ export default function MagicEraserPage() {
                 <p className="mt-4 text-center text-sm font-semibold text-emerald-700">{progress}</p>
               )}
 
-              {resultUrl ? (
+              {showResult && resultUrl ? (
                 <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
                   <button
                     type="button"
@@ -710,10 +842,7 @@ export default function MagicEraserPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowResult(false);
-                      setProgress('');
-                    }}
+                    onClick={continueEditing}
                     className="rounded-xl border border-slate-200 px-6 py-3.5 font-bold text-slate-700 hover:bg-slate-50"
                   >
                     متابعة التعديل
