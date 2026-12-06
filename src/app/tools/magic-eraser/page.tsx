@@ -601,6 +601,16 @@ export default function MagicEraserPage() {
             ودع الذكاء الاصطناعي يعيد بناء الخلفية تلقائياً.
           </p>
 
+          <div className="mx-auto my-7 max-w-4xl overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+            <img
+              src="/images/magic-eraser-hero.webp"
+              alt="إزالة الأشياء والعناصر غير المرغوبة من الصور بالذكاء الاصطناعي"
+              width={1920}
+              height={1080}
+              fetchPriority="high"
+              className="h-auto w-full object-cover"
+            />
+          </div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-slate-600">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck size={17} className="text-emerald-600" />
