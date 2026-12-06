@@ -591,20 +591,10 @@ export default function MagicEraserPage() {
             ممحاة الصور بالذكاء الاصطناعي
           </div>
 
-          <div className="mb-5 flex flex-row items-center justify-center gap-3 sm:gap-4">
-            <img
-              src="/images/magic-eraser-hero.webp"
-              alt="إزالة الأشياء والعناصر غير المرغوبة من الصور بالذكاء الاصطناعي"
-              width={1920}
-              height={1080}
-              fetchPriority="high"
-              className="h-auto w-24 shrink-0 rounded-xl object-contain sm:w-32"
-            />
-            <h1 className="mb-0 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              إزالة الأشياء من الصور
-              <span className="mt-2 block text-orange-600">بسهولة وبدقة عالية</span>
-            </h1>
-          </div>
+          <h1 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            إزالة الأشياء من الصور
+            <span className="mt-2 block text-orange-600">بسهولة وبدقة عالية</span>
+          </h1>
 
           <p className="mx-auto max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
             احذف الأشخاص أو العناصر غير المرغوبة من صورك. حدّد ما تريد إزالته بالفرشاة،
