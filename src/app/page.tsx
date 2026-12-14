@@ -420,7 +420,7 @@ export default function Home() {
   return (
     <div className="min-h-screen" dir="rtl">
       <section
-        className="relative overflow-hidden py-7 md:py-9 lg:py-10"
+        className="relative z-20 overflow-visible py-7 md:py-9 lg:py-10"
         style={{ backgroundColor: '#F7F0E2' }}
       >
         <div
