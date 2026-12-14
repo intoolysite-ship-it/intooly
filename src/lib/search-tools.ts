@@ -1,4 +1,4 @@
-export type SearchTool = {
+﻿export type SearchTool = {
   name: string;
   href: string;
   keywords: string[];
@@ -65,6 +65,9 @@ export const SEARCH_TOOLS: SearchTool[] = [
   { name: "عجلة الحظ", href: "/tools/picker-wheel", keywords: ["picker wheel", "spin wheel", "random wheel", "اختيار عشوائي"] },
   { name: "مولّد روابط UTM", href: "/tools/utm-builder", keywords: ["utm builder", "utm generator", "campaign url", "روابط التتبع"] },
   { name: "تحميل الصور المصغرة من يوتيوب", href: "/tools/youtube-thumbnail-downloader", keywords: ["youtube thumbnail downloader", "download youtube thumbnail", "صورة يوتيوب"] },
+
+  // اختبارات الشخصية
+  { name: "اختبار الشخصية", href: "/tools/personality-tests/personality-test", keywords: ["اختبار الشخصية", "اختبارات الشخصية", "اختبار تحليل الشخصية", "تحليل الشخصية", "اختبار سمات الشخصية", "سمات الشخصية", "personality test", "personality quiz", "big five personality test"] },
 
   // الحاسبات والتقويم
   { name: "حاسبة العمر", href: "/tools/age-calculator", keywords: ["age calculator", "calculate age", "حساب السن"] },
