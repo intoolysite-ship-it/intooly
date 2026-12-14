@@ -1,4 +1,4 @@
-﻿export type SearchTool = {
+export type SearchTool = {
   name: string;
   href: string;
   keywords: string[];
@@ -68,6 +68,8 @@ export const SEARCH_TOOLS: SearchTool[] = [
 
   // اختبارات الشخصية
   { name: "اختبار الشخصية", href: "/tools/personality-tests/personality-test", keywords: ["اختبار الشخصية", "اختبارات الشخصية", "اختبار تحليل الشخصية", "تحليل الشخصية", "اختبار سمات الشخصية", "سمات الشخصية", "personality test", "personality quiz", "big five personality test"] },
+
+  { name: "اختبار الذكاء", href: "/tools/iq-test", keywords: ["اختبار الذكاء", "اختبار ذكاء", "اختبار معدل الذكاء", "اختبار IQ", "اختبار iq بالعربي", "اختبار الذكاء اون لاين", "اختبار الذكاء مجانا", "قياس الذكاء", "اختبار القدرات العقلية", "أسئلة ذكاء", "اختبار ذكاء للكبار", "iq test", "intelligence test"] },
 
   // الحاسبات والتقويم
   { name: "حاسبة العمر", href: "/tools/age-calculator", keywords: ["age calculator", "calculate age", "حساب السن"] },
