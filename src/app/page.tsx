@@ -420,28 +420,26 @@ export default function Home() {
   return (
     <div className="min-h-screen" dir="rtl">
       <section
-        className="relative overflow-hidden py-10 md:py-14 lg:py-16 bg-white"
-        style={{
-          boxShadow: '0 15px 50px -10px rgba(202,138,4,0.5), 0 8px 20px -5px rgba(202,138,4,0.3)'
-        }}
+        className="relative overflow-hidden py-7 md:py-9 lg:py-10"
+        style={{ backgroundColor: '#F7F0E2' }}
       >
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 60% 80% at 50% 50%, rgba(202,138,4,0.6) 0%, rgba(202,138,4,0.35) 25%, rgba(202,138,4,0.15) 50%, transparent 75%)'
+            background: 'radial-gradient(ellipse 75% 90% at 50% 45%, rgba(184,137,54,0.10) 0%, rgba(184,137,54,0.04) 48%, transparent 78%)'
           }}
         />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-ink-900 mb-3 md:mb-4 leading-tight">
-              intooly أدوات مجانية احترافية
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3 leading-tight" style={{ color: '#1D2428' }}>
+              أدوات مجانية احترافية
             </h1>
-            <p className="text-base sm:text-lg md:text-xl font-semibold text-ink-800 mb-6 md:mb-8 leading-relaxed">
-              أدوات مجانية احترافية لمعالجة الصور والفيديو والصوت والمستندات والنصوص
+            <p className="text-sm sm:text-base md:text-lg font-medium mb-5 md:mb-6 leading-relaxed" style={{ color: '#41494C' }}>
+              مجموعة من الأدوات المجانية عبر الإنترنت لتعديل الصور، ومعالجة الفيديو والصوت، ودمج ملفات PDF وتحويل المستندات.
             </p>
 
-            <div className="mb-6 md:mb-8">
+            <div className="mb-5 md:mb-6">
               <HeroSearch />
             </div>
 
@@ -457,13 +455,15 @@ export default function Home() {
                 return (
                   <div
                     key={item.text}
-                    className="flex items-center gap-2 bg-white rounded-full px-3 py-2 border border-white/50"
+                    className="flex items-center gap-2 rounded-full px-3 py-2 border"
                     style={{
-                      boxShadow: '0 8px 25px -5px rgba(202,138,4,0.6), 0 4px 10px -3px rgba(202,138,4,0.4)'
+                      backgroundColor: '#FFFCF7',
+                      borderColor: 'rgba(184,137,54,0.22)',
+                      boxShadow: '0 3px 10px rgba(29,36,40,0.04)'
                     }}
                   >
-                    <Icon className="w-4 h-4 text-ink-800" />
-                    <span className="text-xs md:text-sm font-bold text-ink-900">
+                    <Icon className="w-4 h-4" style={{ color: '#1F928F' }} />
+                    <span className="text-xs md:text-sm font-bold" style={{ color: '#1D2428' }}>
                       {item.text}
                     </span>
                   </div>
