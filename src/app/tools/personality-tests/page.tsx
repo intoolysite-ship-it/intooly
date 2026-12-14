@@ -131,28 +131,53 @@ export default function PersonalityTestsPage() {
             </p>
           </div>
 
-          <Link
-            href="/tools/personality-tests/personality-test"
-            className="group mx-auto block max-w-2xl rounded-2xl border border-teal-100 bg-white p-7 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg md:p-10"
-          >
-            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-100">
-              <Brain className="h-8 w-8" />
-            </span>
-            <h3 className="text-lg font-black text-ink-900 md:text-xl">
-              اختبار الشخصية
-            </h3>
-            <p className="mx-auto mt-3 max-w-lg leading-8 text-ink-600">
-              اكتشف السمات الخمس الكبرى لشخصيتك من خلال 30 سؤالًا تفاعليًا،
-              واحصل على تقرير يوضح أبرز سماتك ونقاط قوتك وجوانب يمكنك تطويرها.
-            </p>
-            <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800">
-              <CheckCircle2 className="h-4 w-4" />
-              مجاني · دون تسجيل
-            </div>
-            <span className="mt-6 inline-flex items-center justify-center rounded-xl bg-teal-700 px-7 py-3 font-bold text-white transition-colors group-hover:bg-teal-800">
-              ابدأ اختبار الشخصية
-            </span>
-          </Link>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Link
+              href="/tools/personality-tests/personality-test"
+              className="group block rounded-2xl border border-teal-100 bg-white p-7 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg md:p-8"
+            >
+              <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-100">
+                <Brain className="h-8 w-8" />
+              </span>
+              <h3 className="text-lg font-black text-ink-900 md:text-xl">
+                اختبار الشخصية
+              </h3>
+              <p className="mx-auto mt-3 max-w-lg leading-8 text-ink-600">
+                اكتشف السمات الخمس الكبرى لشخصيتك من خلال 30 سؤالًا تفاعليًا،
+                واحصل على تقرير يوضح أبرز سماتك ونقاط قوتك وجوانب يمكنك تطويرها.
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800">
+                <CheckCircle2 className="h-4 w-4" />
+                مجاني · دون تسجيل
+              </div>
+              <span className="mt-6 inline-flex items-center justify-center rounded-xl bg-teal-700 px-7 py-3 font-bold text-white transition-colors group-hover:bg-teal-800">
+                ابدأ اختبار الشخصية
+              </span>
+            </Link>
+
+            <Link
+              href="/tools/iq-test"
+              className="group block rounded-2xl border border-teal-100 bg-white p-7 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg md:p-8"
+            >
+              <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-100">
+                <Brain className="h-8 w-8" />
+              </span>
+              <h3 className="text-lg font-black text-ink-900 md:text-xl">
+                اختبار الذكاء
+              </h3>
+              <p className="mx-auto mt-3 max-w-lg leading-8 text-ink-600">
+                اختبر قدراتك في التفكير العددي والمنطقي واللفظي والبصري من خلال
+                40 سؤالًا تفاعليًا، واكتشف مستوى أدائك في المجالات المختلفة.
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800">
+                <CheckCircle2 className="h-4 w-4" />
+                مجاني · دون تسجيل
+              </div>
+              <span className="mt-6 inline-flex items-center justify-center rounded-xl bg-teal-700 px-7 py-3 font-bold text-white transition-colors group-hover:bg-teal-800">
+                ابدأ اختبار الذكاء
+              </span>
+            </Link>
+          </div>
         </section>
 
         <section className="border-t border-ink-100 bg-white">
