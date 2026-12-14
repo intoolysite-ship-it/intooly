@@ -38,7 +38,7 @@ import {
   FileOutput,
   ScanText,
   Link2,
-  Mic, Activity, Calculator,
+  Mic, Activity, Calculator, Brain,
 } from 'lucide-react';
 
 import BlogSection from '@/components/BlogSection';
@@ -178,6 +178,19 @@ const categories = [
       iconBg: '#fef3c7',
       iconColor: '#d97706',
       shadow: 'rgba(217,119,6,0.15)',
+    },
+  },
+  {
+    icon: Brain,
+    title: 'اختبارات شخصية',
+    description: 'اكتشف جوانب ممتعة من شخصيتك من خلال اختبارات تفاعلية ونتائج مميزة.',
+    href: '/tools/personality-tests',
+    color: {
+      bg: '#f0fdfa',
+      border: '#99f6e4',
+      iconBg: '#ccfbf1',
+      iconColor: '#0f766e',
+      shadow: 'rgba(15,118,110,0.15)',
     },
   },
 ];
@@ -474,7 +487,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="categories" className="py-14 md:py-16 bg-white scroll-mt-24">
+      <section id="categories" className="relative py-14 md:py-16 bg-[#FFFCF7] scroll-mt-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             icon={BookOpen}
@@ -482,7 +495,7 @@ export default function Home() {
             description="اختر الفئة التي تناسب مهمتك للوصول إلى الأدوات المتاحة وتفاصيل استخدامها."
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {categories.map((category) => {
               const Icon = category.icon;
               const color = category.color;
@@ -491,7 +504,7 @@ export default function Home() {
                 <Link
                   key={category.title}
                   href={category.href}
-                  className="group rounded-xl p-5 hover:-translate-y-0.5 transition-all duration-300 flex flex-col gap-3 border"
+                  className="group rounded-2xl p-6 hover:-translate-y-1 transition-all duration-300 flex flex-col gap-4 border shadow-sm hover:shadow-lg"
                   style={{
                     backgroundColor: color.bg,
                     borderColor: color.border,
