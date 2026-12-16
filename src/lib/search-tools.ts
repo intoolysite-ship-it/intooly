@@ -70,7 +70,7 @@ export const SEARCH_TOOLS: SearchTool[] = [
   { name: "اختبار الشخصية", href: "/tools/personality-tests/personality-test", keywords: ["اختبار الشخصية", "اختبارات الشخصية", "اختبار تحليل الشخصية", "تحليل الشخصية", "اختبار سمات الشخصية", "سمات الشخصية", "personality test", "personality quiz", "big five personality test"] },
 
   { name: "اختبار الذكاء", href: "/tools/iq-test", keywords: ["اختبار الذكاء", "اختبار ذكاء", "اختبار معدل الذكاء", "اختبار IQ", "اختبار iq بالعربي", "اختبار الذكاء اون لاين", "اختبار الذكاء مجانا", "قياس الذكاء", "اختبار القدرات العقلية", "أسئلة ذكاء", "اختبار ذكاء للكبار", "iq test", "intelligence test"] },
-
+  { name: "اختبار الدلع", href: "/tools/dala-test", keywords: ["اختبار الدلع", "اختبار الدلع للبنات", "اختبار نسبة الدلع", "هل أنا مدللة", "هل انا مدللة", "اختبار مدللة", "اختبار الدلع اون لاين", "اختبار الدلع مجانا", "دلعي", "اختبار البنات", "dala test"] },
   // الحاسبات والتقويم
   { name: "حاسبة العمر", href: "/tools/age-calculator", keywords: ["age calculator", "calculate age", "حساب السن"] },
   { name: "حاسبة السعرات الحرارية", href: "/tools/calorie-calculator", keywords: ["calorie calculator", "daily calories", "السعرات"] },

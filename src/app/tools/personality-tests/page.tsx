@@ -177,6 +177,28 @@ export default function PersonalityTestsPage() {
                 ابدأ اختبار الذكاء
               </span>
             </Link>
+            <Link
+              href="/tools/dala-test"
+              className="group block rounded-2xl border border-pink-100 bg-white p-7 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-pink-300 hover:shadow-lg md:p-8"
+            >
+              <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-pink-50 text-pink-600 transition-colors group-hover:bg-pink-100">
+                <Sparkles className="h-8 w-8" />
+              </span>
+              <h3 className="text-lg font-black text-ink-900 md:text-xl">
+                اختبار الدلع
+              </h3>
+              <p className="mx-auto mt-3 max-w-lg leading-8 text-ink-600">
+                اكتشفي نسبة الدلع في شخصيتك من خلال 20 سؤالًا ممتعًا، وتعرّفي على
+                أسلوبك في الاهتمام والتدليل والمفاجآت والاستقلالية.
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-pink-50 px-4 py-2 text-sm font-bold text-pink-800">
+                <CheckCircle2 className="h-4 w-4" />
+                مجاني · دون تسجيل
+              </div>
+              <span className="mt-6 inline-flex items-center justify-center rounded-xl bg-pink-600 px-7 py-3 font-bold text-white transition-colors group-hover:bg-pink-700">
+                ابدئي اختبار الدلع
+              </span>
+            </Link>
           </div>
         </section>
 
